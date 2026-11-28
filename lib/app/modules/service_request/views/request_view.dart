@@ -427,6 +427,32 @@ class RequestViewState extends State<RequestView> {
                               },
                               items: orderTimeType),
                         ),
+                        // --- ADD THIS BELOW YOUR TIME SCHEDULE DROPDOWN ---
+                        SizedBox(height: 20),
+                        Container(
+                          padding: EdgeInsets.only(left: 14, right: 7),
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4)),
+                          child: DropdownButtonFormField<String>(
+                            hint: Text("Select Payment Option".tr),
+                            iconEnabledColor: Get.theme.colorScheme.secondary,
+                            decoration: InputDecoration(
+                              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
+                              disabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
+                              focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
+                            ),
+                            dropdownColor: Colors.white,
+                            value: controller.selectedPaymentTiming.value, // We will create this in the controller next
+                            onChanged: (String value) {
+                              controller.selectedPaymentTiming.value = value;
+                            },
+                            items: [
+                              DropdownMenuItem(child: Text("Pay Now (Online)"), value: "pre_payment"),
+                              DropdownMenuItem(child: Text("Pay Later / After Service"), value: "after_service"),
+                            ],
+                          ),
+                        ),
                         Obx(() {
                           DateTime bookingAt = controller.bookingAt.value;
                           return selectedOrderTimeType == "Schedule An Order"
@@ -587,198 +613,197 @@ class RequestViewState extends State<RequestView> {
               ],
             )),
       ),
+      // bottomNavigationBar: Container(
+      //     padding: EdgeInsets.only(left: 15, right: 15),
+      //     height: 50,
+      //     // color: Colors.white,
+      //     decoration: BoxDecoration(
+      //       color: Colors.white,
+      //       boxShadow: [
+      //         BoxShadow(
+      //           color: Colors.grey.withOpacity(0.5),
+      //           spreadRadius: 5,
+      //           blurRadius: 7,
+      //           offset: Offset(0, 3), // changes position of shadow
+      //         ),
+      //       ],
+      //     ),
+      //     child: Obx(() {
+      //       return Row(
+      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      //         crossAxisAlignment: CrossAxisAlignment.center,
+      //         children: [
+      //           Row(
+      //             children: [
+      //               Text(
+      //                 "${_addToCartController.addToCartData.length} ${_addToCartController.addToCartData.length > 1 ? "Services".tr : "Service".tr}",
+      //                 style: TextStyle(
+      //                     fontSize: 14,
+      //                     color: Colors.grey.shade500,
+      //                     fontWeight: FontWeight.w100),
+      //               ),
+      //               Text(
+      //                 " | ",
+      //                 style: TextStyle(
+      //                     fontSize: 20,
+      //                     color: Colors.grey.shade500,
+      //                     fontWeight: FontWeight.normal),
+      //               ),
+      //               Text(
+      //                 "${_addToCartController.totalAmount().toStringAsFixed(3)}",
+      //                 style: TextStyle(
+      //                     fontSize: 14,
+      //                     color: Colors.grey.shade500,
+      //                     fontWeight: FontWeight.w100),
+      //               ),
+      //             ],
+      //           ),
+      //
+      //          InkWell(
+      //             onTap: () {
+      //               if (serviceNames.length > 1) {
+      //                 ScaffoldMessenger.of(context).showSnackBar(
+      //                   SnackBar(
+      //                     content: Text(
+      //                       "Please Select only one Item at a time.",
+      //                       style: TextStyle(color: Colors.red), // Set text color to red
+      //                     ),
+      //                     duration: Duration(seconds: 4),
+      //                   ),
+      //                 );
+      //               } else {
+      //                 if (Get.find<SettingsService>().address.value.isUnknown()) {
+      //                   Get.showSnackbar(Ui.ErrorSnackBar(
+      //                     message: "Please set your location",
+      //                   ));
+      //                 }
+      //                 else {
+      //                   Get.to(() => sslpayment(
+      //                       bookingId: bookingId,
+      //                       orderId: orderId,
+      //                       name: name,
+      //                       address: Get.find<SettingsService>().address.value.address.toString(),
+      //                       phoneNumber: phoneNumber,
+      //                       email: email,
+      //                       amount: _addToCartController.totalAmount(),
+      //                       totalPayableAmount: 5.0,
+      //                       serviceAmount: '5',
+      //                       service_info: serviceNamesString
+      //                   ));
+      //                 }
+      //               }
+      //             },
+      //             child: Container(
+      //               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+      //               decoration: BoxDecoration(
+      //                 color: Get.theme.colorScheme.secondary,
+      //                 borderRadius: BorderRadius.circular(20),
+      //               ),
+      //               child: Text(
+      //                 "Pay & Send Request".tr,
+      //                 style: TextStyle(
+      //                   fontSize: 14,
+      //                   fontWeight: FontWeight.bold,
+      //                   color: Colors.white,
+      //                 ),
+      //               ),
+      //             ),
+      //           ),
+      //         ],
+      //       );
+      //     })),
       bottomNavigationBar: Container(
-          padding: EdgeInsets.only(left: 15, right: 15),
-          height: 50,
-          // color: Colors.white,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.5),
-                spreadRadius: 5,
-                blurRadius: 7,
-                offset: Offset(0, 3), // changes position of shadow
-              ),
-            ],
-          ),
-          child: Obx(() {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      "${_addToCartController.addToCartData.length} ${_addToCartController.addToCartData.length > 1 ? "Services".tr : "Service".tr}",
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade500,
-                          fontWeight: FontWeight.w100),
-                    ),
-                    Text(
-                      " | ",
-                      style: TextStyle(
-                          fontSize: 20,
-                          color: Colors.grey.shade500,
-                          fontWeight: FontWeight.normal),
-                    ),
-                    Text(
-                      "${_addToCartController.totalAmount().toStringAsFixed(3)}",
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade500,
-                          fontWeight: FontWeight.w100),
-                    ),
-                  ],
-                ),
+        padding: EdgeInsets.only(left: 15, right: 15),
+        height: 50,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.5),
+              spreadRadius: 5,
+              blurRadius: 7,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Obx(() {
+          // Check what payment option the user chose (can be null initially)
+          String paymentChoice = controller.selectedPaymentTiming.value;
+          bool isPayLater = paymentChoice == "after_service";
+          bool isSelected = paymentChoice != null; // Checks if user made a choice
 
-               InkWell(
-                  onTap: () {
-                    if (serviceNames.length > 1) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            "Please Select only one Item at a time.",
-                            style: TextStyle(color: Colors.red), // Set text color to red
-                          ),
-                          duration: Duration(seconds: 4),
-                        ),
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    "${_addToCartController.addToCartData.length} ${_addToCartController.addToCartData.length > 1 ? "Services".tr : "Service".tr}",
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade500, fontWeight: FontWeight.w100),
+                  ),
+                  Text(" | ", style: TextStyle(fontSize: 20, color: Colors.grey.shade500, fontWeight: FontWeight.normal)),
+                  Text(
+                    "${_addToCartController.totalAmount().toStringAsFixed(3)}",
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade500, fontWeight: FontWeight.w100),
+                  ),
+                ],
+              ),
+              InkWell(
+                onTap: !isSelected ? null : () { // Disable click if nothing is selected!
+                  if (serviceNames.length > 1) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Please Select only one Item at a time.", style: TextStyle(color: Colors.red)),
+                        duration: Duration(seconds: 4),
+                      ),
+                    );
+                  } else if (Get.find<SettingsService>().address.value.isUnknown()) {
+                    Get.showSnackbar(Ui.ErrorSnackBar(message: "Please set your location"));
+                  } else {
+                    if (isPayLater) {
+                      // --- ACTION 1: PAY LATER ---
+                      controller.handlePayLaterRequest(
+                        bookingId: bookingId,
+                        orderId: orderId,
+                        serviceInfo: serviceNamesString,
                       );
                     } else {
-                      if (Get.find<SettingsService>().address.value.isUnknown()) {
-                        Get.showSnackbar(Ui.ErrorSnackBar(
-                          message: "Please set your location",
-                        ));
-                      }
-                      else {
-                        Get.to(() => sslpayment(
-                            bookingId: bookingId,
-                            orderId: orderId,
-                            name: name,
-                            address: Get.find<SettingsService>().address.value.address.toString(),
-                            phoneNumber: phoneNumber,
-                            email: email,
-                            amount: _addToCartController.totalAmount(),
-                            totalPayableAmount: 5.0,
-                            serviceAmount: '5',
-                            service_info: serviceNamesString
-                        ));
-                      }
-                      // else {
-                      //   Get.to(() => sslpayment(
-                      //       bookingId: bookingId,
-                      //       orderId: orderId,
-                      //       name: name,
-                      //       address: Get.find<SettingsService>().address.value.address.toString(),
-                      //       phoneNumber: phoneNumber,
-                      //       email: email,
-                      //       amount: _addToCartController.totalAmount(),
-                      //       totalPayableAmount: 5.0,
-                      //       serviceAmount: '5',
-                      //       service_info: serviceNamesString
-                      //   ));
-                      // }
+                      // --- ACTION 2: PAY NOW ---
+                      Get.to(() => sslpayment(
+                        bookingId: bookingId,
+                        orderId: orderId,
+                        name: name,
+                        address: Get.find<SettingsService>().address.value.address.toString(),
+                        phoneNumber: phoneNumber,
+                        email: email,
+                        amount: _addToCartController.totalAmount(),
+                        totalPayableAmount: 5.0,
+                        serviceAmount: '5',
+                        service_info: serviceNamesString,
+                      ));
                     }
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-                    decoration: BoxDecoration(
-                      color: Get.theme.colorScheme.secondary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      "Pay & Send Request".tr,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+                  }
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                  decoration: BoxDecoration(
+                    // Change color to grey if nothing is selected, enable secondary color if selected
+                    color: isSelected ? Get.theme.colorScheme.secondary : Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    !isSelected
+                        ? "Select Payment Type".tr
+                        : (isPayLater ? "Send Request".tr : "Pay & Send Request".tr),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 ),
-
-
-                // Request and payment part
-
-                // controller.isSubmitOrderLoading.value == true
-                //     ? CircularProgressIndicator()
-                //     : InkWell(
-                //   onTap: () {
-                //     if (Get.find<SettingsService>().address.value.isUnknown()) {
-                //       Get.showSnackbar(Ui.ErrorSnackBar(
-                //         message: "Please set your location",
-                //       ));
-                //     } else {
-                //       Get.to(() => payrequest2(name: name, address: Get.find<SettingsService>().address.value.address.toString(),
-                //       phoneNumber: phoneNumber, email: email, amount: _addToCartController.totalAmount(), totalPayableAmount: 5.0,
-                //       serviceAmount: '5', service_info: serviceNamesString));
-                //     }
-                //   },
-                //
-                //   child: Container(
-                //     padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-                //     decoration: BoxDecoration(
-                //       color: Get.theme.colorScheme.secondary,
-                //       borderRadius: BorderRadius.circular(20),
-                //     ),
-                //     child: Text(
-                //       "Pay & Send Request".tr,
-                //       style: TextStyle(
-                //         fontSize: 14,
-                //         fontWeight: FontWeight.bold,
-                //         color: Colors.white,
-                //       ),
-                //     ),
-                //   ),
-                // ),
-
-
-                // ONLY REQUEST PART
-
-                // controller.isSubmitOrderLoading.value == true
-                //     ? CircularProgressIndicator()
-                //
-                // :InkWell(
-                //         onTap: () {
-                //           if (Get.find<SettingsService>()
-                //               .address
-                //               .value
-                //               .isUnknown()) {
-                //             Get.showSnackbar(Ui.ErrorSnackBar(
-                //                 message: "Please set your location"));
-                //           }
-                //           else {
-                //             if (selectedOrderRequestType !=
-                //                 "Choose Provider Manually") {
-                //               controller.submitBookingRequest(
-                //                   _addToCartController.addToCartData);
-                //             }
-                //             if (selectedOrderRequestType ==
-                //                     "Choose Provider Manually" &&
-                //                 controller.providersData.length > 0) {
-                //               // controller.validateManualBookingRequest(
-                //               //     _addToCartController.addToCartData);
-                //             }
-                //           }
-                //         },
-                //         child: Container(
-                //           padding: EdgeInsets.only(
-                //               left: 20, right: 20, top: 10, bottom: 10),
-                //           decoration: BoxDecoration(
-                //             color: Get.theme.colorScheme.secondary,
-                //             borderRadius: BorderRadius.all(Radius.circular(20)),
-                //           ),
-                //           child: Text("Request".tr,
-                //               style: (TextStyle(
-                //                   fontSize: 14,
-                //                   fontWeight: FontWeight.bold,
-                //                   color: Colors.white))),
-                //         ),
-                //       )
-              ],
-            );
-          })),
+              ),
+            ],
+          );
+        }),
+      ),
     );
   }
 

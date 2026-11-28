@@ -26,6 +26,7 @@ import '../../../models/provider_model.dart' as SingleProvider;
 import '../../../models/providers_model.dart';
 import '../../../models/requested_service_model.dart';
 import '../../../providers/database_helper.dart';
+import '../../../providers/laravel_provider.dart';
 import '../../../repositories/cart_repository.dart';
 import '../../../repositories/booking_repository.dart';
 import '../../../repositories/provider_repository.dart';
@@ -71,6 +72,11 @@ class RequestController extends GetxController {
         child: Text("Choose Provider Manually"),
         value: "Choose Provider Manually"),
   ];
+
+  // Reactive variable to track payment option (Default to pre_payment)
+  // var selectedPaymentTiming = "pre_payment".obs;
+  // Default is null so nothing is pre-selected when the page loads
+  var selectedPaymentTiming = Rxn<String>();
 
   var time = "".obs;
   var date = "".obs;
@@ -198,6 +204,39 @@ class RequestController extends GetxController {
   //
   // }
 
+  // Handles sending the request directly without upfront payment (Flow 3: Pay Later)
+  // Handles sending the request directly without upfront payment (Flow 3: Pay Later)
+  Future<void> handlePayLaterRequest({
+    int bookingId,
+    int orderId,
+    String serviceInfo,
+  }) async {
+    try {
+      isLoading.value = true;
+
+      // Pass paymentTiming: "after_service" to inform backend this is Pay Later
+      bool success = await Get.find<LaravelApiClient>().sendRequestAfterPayment(
+        orderId.toString(),
+        paymentTiming: "after_service",
+      );
+
+      isLoading.value = false;
+
+      if (success) {
+        Get.showSnackbar(Ui.SuccessSnackBar(message: "Request sent to providers successfully!".tr));
+        // Delete cart items since request is created & dispatched
+        await _addToCartController.deleteAllCart();
+        // Navigate to Orders page (Index 1)
+        Get.find<RootController>().changePage(1);
+      } else {
+        Get.showSnackbar(Ui.ErrorSnackBar(message: "Failed to send request. Please try again.".tr));
+      }
+    } catch (e) {
+      isLoading.value = false;
+      Get.showSnackbar(Ui.ErrorSnackBar(message: e.toString().replaceAll("Exception: ", "")));
+    }
+  }
+
   Future searchProviders() async {
     print("fsjfsads3");
     // providersDataWithServiceName.clear();
@@ -208,6 +247,7 @@ class RequestController extends GetxController {
         noteEditingController.text,
         currentAddress.value,
         _addToCartController.addToCartData);
+
     printWrapped("jnfajfdsja sending request: ${json.encode(orderRequest)}");
     providersData.value = await _providerRepository.searchProviders(
         data: json.encode(orderRequest));
@@ -263,12 +303,11 @@ class RequestController extends GetxController {
       printWrapped("sfnjanjdksakj sending Data22: ${coupon}");
 
       OrderRequest orderRequest = new OrderRequest(
-          coupon.value != null && coupon.value.code != null
-              ? coupon.value.code
-              : "",
-          noteEditingController.text,
-          currentAddress.value,
-          reqData);
+        coupon.value != null && coupon.value.code != null ? coupon.value.code : "",
+        noteEditingController.text,
+        currentAddress.value,
+        reqData,
+      );
 
       // printWrapped("jnjsndfa sending Data3: ${json.encode(orderRequest)}");
       // printWrapped("jdnjksfajkf orderRequest.toString(): ${orderRequest.toString()}");
@@ -339,12 +378,13 @@ class RequestController extends GetxController {
       printWrapped("sfnjanjdksakj sending Data22: ${coupon}");
 
       OrderRequest orderRequest = new OrderRequest(
-          coupon.value != null && coupon.value.code != null
-              ? coupon.value.code
-              : "",
-          noteEditingController.text,
-          currentAddress.value,
-          reqData);
+        coupon.value != null && coupon.value.code != null ? coupon.value.code : "",
+        noteEditingController.text,
+        currentAddress.value,
+        reqData,
+        payment_timing: selectedPaymentTiming.value, // e.g., "pre_payment" or "after_service"
+        payment_method: selectedPaymentTiming.value == "after_service" ? "pay_later" : "sslcommerz",
+      );
 
       printWrapped(
           "sfnjanjdksakj submitBookingRequest sending Data in user APP:${json.encode(orderRequest)}");

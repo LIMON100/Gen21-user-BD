@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import 'package:home_services/app/models/orders_model.dart' as OrderModel;
 import '../../common/constant.dart';
 import '../../common/log_data.dart';
+import '../../common/ui.dart';
 import '../../common/uuid.dart';
 import '../models/add_to_cart_model.dart';
 import '../models/address_model.dart';
@@ -46,6 +47,7 @@ import '../models/user_model.dart';
 import '../models/wallet_model.dart';
 import '../models/wallet_transaction_model.dart';
 import '../modules/bookings/data/responses/eway_initeate_sesponse.dart' as eWayInitiateResponseRef;
+import '../modules/root/controllers/root_controller.dart';
 import '../services/settings_service.dart';
 import 'api_provider.dart';
 import 'package:http/http.dart' as http;
@@ -334,28 +336,81 @@ class LaravelApiClient extends GetxService with ApiClient {
 
 
   // New send REQUEST
-  Future<bool> sendRequestAfterPayment(String bookingId) async {
+  // Future<bool> sendRequestAfterPayment(String bookingId) async {
+  //   var _queryParameters = {
+  //     "api_token": authService.apiToken,
+  //     "order_id": bookingId,
+  //     'version': '2'
+  //   };
+  //   Uri _uri = getApiBaseUri("send-request").replace(queryParameters: _queryParameters);
+  //
+  //   final payload = {'order_id2232': bookingId};
+  //   print("SEND URL.........................");
+  //   print(_uri);
+  //   print(_queryParameters);
+  //   final response = await _httpClient.postUri(
+  //     _uri,
+  //   );
+  //
+  //   if (response.statusCode == 200) {
+  //     print('REQUEST SEND successfully!');
+  //     return true;
+  //   }
+  //   else{
+  //     print('Failed to make payment. Status code: ${response.statusCode}');
+  //     return false;
+  //   }
+  // }
+
+  Future<bool> sendRequestAfterPayment(String orderId, {String paymentTiming}) async {
     var _queryParameters = {
       "api_token": authService.apiToken,
-      "order_id": bookingId,
-      'version': '2'
+      "order_id": orderId,
+      'version': '2',
     };
+
+    if (paymentTiming != null) {
+      _queryParameters["payment_timing"] = paymentTiming;
+    }
+
     Uri _uri = getApiBaseUri("send-request").replace(queryParameters: _queryParameters);
 
-    final payload = {'order_id2232': bookingId};
-    print("SEND URL.........................");
-    print(_uri);
-    print(_queryParameters);
-    final response = await _httpClient.postUri(
-      _uri,
-    );
-
-    if (response.statusCode == 200) {
-      print('REQUEST SEND successfully!');
-      return true;
+    Map<String, dynamic> payload = {
+      "order_id": orderId,
+    };
+    if (paymentTiming != null) {
+      payload["payment_timing"] = paymentTiming;
     }
-    else{
-      print('Failed to make payment. Status code: ${response.statusCode}');
+
+    Get.log("SEND REQUEST URL: $_uri");
+    Get.log("SEND REQUEST PAYLOAD: $payload");
+
+    try {
+      final response = await _httpClient.postUri(
+        _uri,
+        data: jsonEncode(payload),
+        options: _optionsNetwork,
+      );
+
+      // FIX: /api/send-request returns {message, channel_name, eventData} without 'success: true'
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (response.data != null &&
+            (response.data['success'] == true || response.data['channel_name'] != null || response.data['eventData'] != null)) {
+          print('REQUEST SENT successfully!');
+          return true;
+        }
+      }
+
+      print('Failed to send request: ${response.data}');
+      return false;
+    } on dio.DioError catch (e) {
+      print("Error in sendRequestAfterPayment: ${e.response?.data}");
+      if (e.response?.statusCode == 422) {
+        throw Exception(e.response?.data['message'] ?? "Order requires payment before sending request.");
+      }
+      return false;
+    } catch (e) {
+      print("Unexpected error in sendRequestAfterPayment: $e");
       return false;
     }
   }

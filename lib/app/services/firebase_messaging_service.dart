@@ -96,8 +96,18 @@ class FireBaseMessagingService extends GetxService {
     }
   }
 
+  // Future<void> setDeviceToken() async {
+  //   Get.find<AuthService>().user.value.deviceToken = await FirebaseMessaging.instance.getToken();
+  // }
+
   Future<void> setDeviceToken() async {
-    Get.find<AuthService>().user.value.deviceToken = await FirebaseMessaging.instance.getToken();
+    try {
+      String token = await FirebaseMessaging.instance.getToken();
+      print("BD_USER_APP_TOKEN: $token");
+      Get.find<AuthService>().user.value.deviceToken = token;
+    } catch (e) {
+      print("BD_USER_APP_TOKEN_ERROR: $e");
+    }
   }
 
   void _bookingNotification(RemoteMessage message) {

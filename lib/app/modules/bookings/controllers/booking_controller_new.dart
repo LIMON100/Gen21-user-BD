@@ -356,7 +356,12 @@ class BookingControllerNew extends GetxController {
 
   Future<void> finishBookingService() async {
     try {
-      final _status = Get.find<BookingsControllerNew>().getStatusByOrder(Get.find<GlobalService>().global.value.done);
+      // final _status = Get.find<BookingsControllerNew>().getStatusByOrder(Get.find<GlobalService>().global.value.done);
+
+      BookingStatus _status = getStatusByOrder(Get.find<GlobalService>().global.value.done);
+      if (_status.id == null || _status.id.isEmpty) {
+        _status = BookingStatus(id: '6', status: 'Done', order: 50);
+      }
       var _booking = new Booking(id: booking.value.id, endsAt: DateTime.now(), status: _status);
       print("jsnfjsansdkll booking: ${_booking.toString()}");
 

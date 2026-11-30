@@ -156,7 +156,8 @@ class BookingActionsWidgetNew extends GetView<BookingControllerNew> {
                             ),
                             color: Get.theme.hintColor,
                             onPressed: () {
-                              controller.promptForOtpAndFinishBooking();
+                              // controller.promptForOtpAndFinishBooking();
+                              controller.finishBookingService();
                             }),
                       );
                     }),
